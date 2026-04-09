@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Наш WishLIST для двоих</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap");
+
+    :root {
+      --bg: #2c1b29;
+      --card: #5e3a55;
+      --text: #fff6fb;
+      --muted: #f6d6e7;
+      --primary: #ff76b2;
+      --yes: #65e3a5;
+      --maybe: #ffd27a;
+      --no: #ff94ac;
+      --border: #b97aa1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+      isolation: isolate;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        linear-gradient(rgba(38, 19, 35, 0.24), rgba(38, 19, 35, 0.24)),
+        url("./8496794.jpg?v=3") center center / cover no-repeat;
+      opacity: 0.62;
+      filter: saturate(1.05) contrast(1.03);
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      position: relative;
+      z-index: 1;
+      background: rgba(74, 37, 63, 0.2);
+      border: 1px solid rgba(255, 180, 220, 0.18);
+      border-radius: 22px;
+      backdrop-filter: blur(2px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    }
+
+    h2, h3 {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-title {
+      position: relative;
+      display: inline-block;
+      margin: 0 0 8px;
+      line-height: 1.2;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      text-shadow: 0 0 10px rgba(255, 95, 162, 0.28);
+      animation: titlePulse 3.2s ease-in-out infinite;
+    }
+
+    .hero-title::after {
+      content: "";
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      bottom: -4px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(140, 125, 255, 0.45) 0%, rgba(140, 125, 255, 0.08) 60%, rgba(140, 125, 255, 0) 100%);
+      background: radial-gradient(circle, rgba(255, 95, 162, 0.46) 0%, rgba(255, 95, 162, 0.1) 60%, rgba(255, 95, 162, 0) 100%);
+      filter: blur(6px);
+      animation: glowBreath 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hero-subtitle {
+      animation: subtitleFloat 4.2s ease-in-out infinite;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.4;
+      font-size: 1.02rem;
+      letter-spacing: 0.15px;
+    }
+
+    .card {
+      background: rgba(77, 39, 66, 0.58);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(3px);
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 184, 222, 0.45);
+      background: rgba(53, 23, 46, 0.6);
+      color: var(--text);
+      padding: 10px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .wish-item {
+      border: 1px solid rgba(255, 184, 222, 0.35);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: rgba(53, 23, 46, 0.5);
+    }
+
+    .wish-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .choices {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.95rem;
+    }
+
+    .choice input {
+      accent-color: var(--primary);
+    }
+
+    .yes { color: var(--yes); }
+    .maybe { color: var(--maybe); }
+    .no { color: var(--no); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      font-family: "Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    button.secondary {
+      background: #6b2d59;
+    }
+
+    button.warn {
+      background: #a12e57;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .result {
+      background: rgba(50, 20, 41, 0.52);
+      border: 1px dashed rgba(255, 184, 222, 0.45);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 80px;
+    }
+
+    .result-empty {
+      color: var(--muted);
+    }
+
+    .score-wrap {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .score-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #3a1930;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff7ab6, #ff5fa2 45%, #ff9dc9);
+      width: 0;
+      transition: width 0.25s ease;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #3a1831;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--primary);
+      background: #542243;
+    }
+
+    .result-panel {
+      display: none;
+    }
+
+    .result-panel.active {
+      display: block;
+    }
+
+    .result-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .result-list li {
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .match-item-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .match-advice {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .result-title {
+      margin: 4px 0 8px;
+      font-weight: 600;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+    }
+
+    .limits-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-top: 8px;
+    }
+
+    .limit-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #321428;
+    }
+
+    .limit-head {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    @keyframes titlePulse {
+      0%, 100% {
+        transform: scale(1);
+        text-shadow: 0 0 10px rgba(255, 95, 162, 0.26);
+      }
+      50% {
+        transform: scale(1.012);
+        text-shadow: 0 0 18px rgba(255, 95, 162, 0.48);
+      }
+    }
+
+    @keyframes glowBreath {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scaleX(0.96);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scaleX(1.02);
+      }
+    }
+
+    @keyframes subtitleFloat {
+      0%, 100% {
+        transform: translateY(0);
+        opacity: 0.95;
+      }
+      50% {
+        transform: translateY(-1px);
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-title,
+      .hero-title::after,
+      .hero-subtitle {
+        animation: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        margin: 10px;
+        padding: 18px 12px 28px;
+      }
+
+      h1 {
+        font-size: 1.85rem;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        margin: 0 0 10px;
+      }
+
+      h3 {
+        font-size: 1.35rem;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        margin: 8px;
+        padding: 14px 10px 22px;
+        border-radius: 16px;
+      }
+
+      body::before {
+        background-size: cover;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+        line-height: 1.15;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 14px;
+      }
+
+      .card {
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+
+      .wish-item {
+        padding: 9px;
+      }
+
+      .choices {
+        gap: 6px;
+      }
+
+      .choice {
+        font-size: 0.88rem;
+        padding: 5px 9px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .actions button {
+        width: 100%;
+        padding: 10px 10px;
+      }
+
+      .score-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .chips {
+        gap: 6px;
+      }
+
+      .chip {
+        font-size: 0.84rem;
+        padding: 6px 9px;
+      }
+
+      textarea {
+        min-height: 82px;
+      }
+
+      .result {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 class="hero-title">Айдар + Аида: лаборатория взаимных "аххх... и охххх..."</h1>
+    <p class="subtitle hero-subtitle">
+      Здесь химия, юмор и нежность работают в паре: заполняйте отдельно, сравнивайте вместе и выбирайте то, от чего у вас обоих искры.
+    </p>
+
+    <section class="card">
+      <h2>Ваши желания</h2>
+      <p class="note">Оцените каждую идею: <span class="yes">Да</span>, <span class="maybe">Возможно</span> или <span class="no">Нет</span>.</p>
+      <div id="wishList"></div>
+    </section>
+
+    <section class="card grid two">
+      <div>
+        <label for="softLimits">Мягкие границы (что можно обсудить)</label>
+        <textarea id="softLimits" placeholder="Что возможно при определенных условиях..."></textarea>
+      </div>
+      <div>
+        <label for="hardLimits">Жесткие границы (точно нет)</label>
+        <textarea id="hardLimits" placeholder="Что для вас неприемлемо..."></textarea>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label for="customIdeas">Свои фантазии и идеи</label>
+        <textarea id="customIdeas" placeholder="Добавьте любые свои пункты..."></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Обмен анкетами</h2>
+      <p class="note">Каждый нажимает «Сгенерировать мой код», отправляет код другому. Затем вставьте код партнера и нажмите «Сравнить».</p>
+      <div class="grid">
+        <div>
+          <label for="myCode">Ваш код анкеты</label>
+          <textarea id="myCode" readonly></textarea>
+        </div>
+        <div>
+          <label for="partnerCode">Код партнера</label>
+          <textarea id="partnerCode" placeholder="Вставьте сюда код партнера..."></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="generateBtn" type="button">Сгенерировать мой код</button>
+        <button id="copyBtn" type="button" class="secondary">Скопировать мой код</button>
+        <button id="compareBtn" type="button">Сравнить</button>
+        <button id="clearBtn" type="button" class="warn">Очистить все</button>
+      </div>
+      <h3>Результат сравнения</h3>
+      <div id="compareResult" class="result">
+        <div class="result-empty">Здесь появится интерактивный разбор после сравнения.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WISHES = [
+      "Романтический вечер со сценарием",
+      "Свидание без телефонов и с полным фокусом друг на друге",
+      "Новые роли или образы",
+      "Сюрприз от партнера (без деталей заранее)",
+      "Эксперименты с местом",
+      "Мини-путешествие на одну ночь для смены обстановки",
+      "Долгая прелюдия и массаж",
+      "Эротический массаж с маслами/свечами",
+      "Совместный просмотр контента для вдохновения",
+      "Обсуждение фантазий вслух перед близостью",
+      "Игрушки или аксессуары",
+      "Покупка и выбор аксессуаров вместе",
+      "Утренний/спонтанный формат",
+      "Составить общий план на месяц",
+      "Письмо друг другу с описанием фантазии",
+      "Ролевая игра с заранее оговоренным сценарием",
+      "Использование стоп-слова и правил безопасности",
+      "Фото/видео только для личного архива (по обоюдному согласию)",
+      "Практика медленного темпа и осознанности",
+      "Плейлист под настроение и световой сценарий",
+      "Открытый разговор о том, что точно нравится",
+      "Открытый разговор о том, что не нравится и почему",
+      "Новый тип прелюдии, который еще не пробовали",
+      "Инициатива по очереди: сегодня один, завтра другой",
+      "Тактильные эксперименты (ткань, лед, тепло)",
+      "Сексуальные игры с карточками/кубиками",
+      "Свидание в формате 'вопрос-ответ' про интимные желания",
+      "Обсуждение комфортной частоты близости",
+      "После близости: 15 минут объятий и разговор",
+      "Проверка эмоционального состояния до и после",
+      "Вечер без цели, только исследование и удовольствие",
+      "Попробовать новую идею из раздела 'Свои фантазии'"
+    ];
+
+    const STORAGE_KEY = "wishlist-couple-form-v1";
+    const MY_NAME = "Айдар";
+    const PARTNER_NAME = "Аида";
+    const WISH_ADVICE = {
+      "Романтический вечер со сценарием": "Сделайте мини-сценарий из 3 актов: свидание, прелюдия, aftercare. Подготовьте музыку, свет и договоритесь, кто ведет вечер.",
+      "Свидание без телефонов и с полным фокусом друг на друге": "Включите авиарежим на 2 часа, уберите экраны из комнаты и начните с 10 интимных вопросов друг другу.",
+      "Новые роли или образы": "Сначала обсудите границы роли и стоп-фразы. Начните с легкого образа и короткой сессии на 20-30 минут.",
+      "Сюрприз от партнера (без деталей заранее)": "Сюрприз должен быть в рамках заранее оговоренных табу и лимитов. Дайте безопасный код, который в любой момент останавливает сценарий.",
+      "Эксперименты с местом": "Выберите место, где вы оба расслаблены и есть приватность. Подготовьте плед, воду и базовые вещи для комфорта.",
+      "Мини-путешествие на одну ночь для смены обстановки": "Заранее забронируйте спокойный отель, возьмите атмосферные мелочи и оставьте в плане время на неспешность.",
+      "Долгая прелюдия и массаж": "Поставьте таймер на 20-30 минут только на прелюдию. Работайте по очереди и регулярно спрашивайте, где приятнее.",
+      "Эротический массаж с маслами/свечами": "Используйте безопасное масло для кожи, протестируйте на маленьком участке и держите рядом полотенце и воду.",
+      "Совместный просмотр контента для вдохновения": "Сначала выберите стиль, который комфортен обоим, и обсуждайте ощущения вслух: что нравится, а что нет.",
+      "Обсуждение фантазий вслух перед близостью": "Формат: по 3 фантазии, где каждая начинается с фразы 'мне было бы интересно...'. Без критики, только уточнения.",
+      "Игрушки или аксессуары": "Начните с базовых и мягких вариантов, используйте лубрикант и обязательно читайте инструкцию перед первым запуском.",
+      "Покупка и выбор аксессуаров вместе": "Сделайте это частью свидания: выбирайте, обсуждая комфорт и уровень новизны по шкале от 1 до 10.",
+      "Утренний/спонтанный формат": "Оставьте короткий ритуал согласия: поцелуй, вопрос 'ок?', и только потом переходите к действиям.",
+      "Составить общий план на месяц": "Планируйте 2-3 вечера с разными вайбами: романтика, игра, разговор. Оставьте один вечер гибким без сценария.",
+      "Письмо друг другу с описанием фантазии": "Пишите в формате: что хочу, почему это заводит, что мне нужно для безопасности и комфорта.",
+      "Ролевая игра с заранее оговоренным сценарием": "Согласуйте стоп-слово, тайминг и роли заранее. После игры сделайте разбор: что зашло, что улучшить.",
+      "Использование стоп-слова и правил безопасности": "Выберите 2 сигнала: стоп и пауза. Это не ломает атмосферу, а делает ее увереннее и горячее.",
+      "Фото/видео только для личного архива (по обоюдному согласию)": "Снимайте только при явном согласии обоих, без лиц при желании, и храните в защищенной папке с паролем.",
+      "Практика медленного темпа и осознанности": "Сделайте 5 медленных вдохов перед началом и держите темп намеренно ниже обычного первые 10 минут.",
+      "Плейлист под настроение и световой сценарий": "Соберите 3 плейлиста под разные этапы вечера и используйте теплый приглушенный свет без резких источников.",
+      "Открытый разговор о том, что точно нравится": "Каждый называет 3 вещи, которые точно нравятся, и 1 идею, которую хочется попробовать в ближайшую неделю.",
+      "Открытый разговор о том, что не нравится и почему": "Говорите через 'я-сообщения': 'мне некомфортно, когда...'. Формулируйте альтернативу, а не только запрет.",
+      "Новый тип прелюдии, который еще не пробовали": "Выберите один новый элемент, тестируйте мягко и заранее договоритесь остановиться, если не зайдет.",
+      "Инициатива по очереди: сегодня один, завтра другой": "Чередуйте ведущего и заранее определяйте рамки. Это дает баланс и убирает неловкость ожиданий.",
+      "Тактильные эксперименты (ткань, лед, тепло)": "Проверяйте температуру на запястье, избегайте экстремумов и двигайтесь от мягких ощущений к более ярким.",
+      "Сексуальные игры с карточками/кубиками": "Заранее отберите карточки по уровню комфорта. Добавьте правило: любую карту можно заменить без объяснений.",
+      "Свидание в формате 'вопрос-ответ' про интимные желания": "Используйте 15-20 вопросов: что возбуждает, что расслабляет, что хочется усилить. Без споров, только обмен.",
+      "Обсуждение комфортной частоты близости": "Обсудите реалистичный ритм на неделю и сигналы, когда нужен контакт, но нет ресурса на долгий формат.",
+      "После близости: 15 минут объятий и разговор": "Поставьте таймер и не берите телефоны. Спросите друг друга: что было самым приятным именно сегодня.",
+      "Проверка эмоционального состояния до и после": "Коротко оценивайте состояние по шкале 1-10 до и после. Это помогает лучше настраиваться друг на друга.",
+      "Вечер без цели, только исследование и удовольствие": "Уберите ожидание результата: задача вечера - интерес и контакт. Это сильно снижает давление и усиливает кайф.",
+      "Попробовать новую идею из раздела 'Свои фантазии'": "Выберите одну идею, разделите ее на мягкий первый шаг и основной сценарий, затем обсудите впечатления."
+    };
+
+    const elements = {
+      wishList: document.getElementById("wishList"),
+      softLimits: document.getElementById("softLimits"),
+      hardLimits: document.getElementById("hardLimits"),
+      customIdeas: document.getElementById("customIdeas"),
+      myCode: document.getElementById("myCode"),
+      partnerCode: document.getElementById("partnerCode"),
+      compareResult: document.getElementById("compareResult"),
+      generateBtn: document.getElementById("generateBtn"),
+      copyBtn: document.getElementById("copyBtn"),
+      compareBtn: document.getElementById("compareBtn"),
+      clearBtn: document.getElementById("clearBtn")
+    };
+
+    function buildWishInputs() {
+      elements.wishList.innerHTML = "";
+      WISHES.forEach((wish, index) => {
+        const row = document.createElement("div");
+        row.className = "wish-item";
+        row.innerHTML = `
+          <div class="wish-title">${wish}</div>
+          <div class="choices">
+            <label class="choice yes">
+              <input type="radio" name="wish-${index}" value="yes" />
+              Да
+            </label>
+            <label class="choice maybe">
+              <input type="radio" name="wish-${index}" value="maybe" />
+              Возможно
+            </label>
+            <label class="choice no">
+              <input type="radio" name="wish-${index}" value="no" />
+              Нет
+            </label>
+          </div>
+        `;
+        elements.wishList.appendChild(row);
+      });
+    }
+
+    function getWishAnswers() {
+      return WISHES.map((_, index) => {
+        const checked = document.querySelector(`input[name="wish-${index}"]:checked`);
+        return checked ? checked.value : "empty";
+      });
+    }
+
+    function setWishAnswers(values = []) {
+      values.forEach((value, index) => {
+        if (!value || value === "empty") return;
+        const radio = document.querySelector(`input[name="wish-${index}"][value="${value}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+
+    function getFormData() {
+      return {
+        profileName: MY_NAME,
+        partnerName: PARTNER_NAME,
+        wishes: getWishAnswers(),
+        softLimits: elements.softLimits.value.trim(),
+        hardLimits: elements.hardLimits.value.trim(),
+        customIdeas: elements.customIdeas.value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function setFormData(data) {
+      elements.softLimits.value = data.softLimits || "";
+      elements.hardLimits.value = data.hardLimits || "";
+      elements.customIdeas.value = data.customIdeas || "";
+      setWishAnswers(data.wishes || []);
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getFormData()));
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        setFormData(data);
+      } catch (_) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    function encodeData(data) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    }
+
+    function decodeData(encoded) {
+      const json = decodeURIComponent(escape(atob(encoded)));
+      return JSON.parse(json);
+    }
+
+    function buildCode() {
+      const data = getFormData();
+      const code = encodeData(data);
+      elements.myCode.value = code;
+      return code;
+    }
+
+    function analyzeMatch(mine, partner) {
+      const bothYes = [];
+      const yesMaybe = [];
+      const discuss = [];
+
+      WISHES.forEach((wish, i) => {
+        const a = mine.wishes[i] || "empty";
+        const b = partner.wishes[i] || "empty";
+
+        if (a === "yes" && b === "yes") bothYes.push(wish);
+        else if ((a === "yes" && b === "maybe") || (a === "maybe" && b === "yes")) yesMaybe.push(wish);
+        else if (a !== "empty" && b !== "empty" && a !== b) discuss.push(wish);
+      });
+
+      const answeredTogether = WISHES.filter((_, i) => {
+        const a = mine.wishes[i] || "empty";
+        const b = partner.wishes[i] || "empty";
+        return a !== "empty" && b !== "empty";
+      }).length;
+
+      const score = answeredTogether
+        ? Math.round(((bothYes.length + yesMaybe.length * 0.6) / answeredTogether) * 100)
+        : 0;
+
+      return { bothYes, yesMaybe, discuss, answeredTogether, score };
+    }
+
+    function listToHtml(items, fallback) {
+      if (!items.length) return `<div class="result-empty">${fallback}</div>`;
+      return `<ul class="result-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+    }
+
+    function listWithTipsHtml(items, fallback) {
+      if (!items.length) return `<div class="result-empty">${fallback}</div>`;
+      return `
+        <ul class="result-list">
+          ${items.map((item) => `
+            <li>
+              <div class="match-item-title">${item}</div>
+              <div class="match-advice">${WISH_ADVICE[item] || "Обсудите формат заранее, назначьте безопасные границы и начинайте с мягкой версии, постепенно усиливая сценарий."}</div>
+            </li>
+          `).join("")}
+        </ul>
+      `;
+    }
+
+    function renderCompareResult(mine, partner) {
+      const analysis = analyzeMatch(mine, partner);
+      const myName = MY_NAME;
+      const partnerName = PARTNER_NAME;
+
+      elements.compareResult.innerHTML = `
+        <div class="score-wrap">
+          <div class="score-top">
+            <span>Пара: ${myName} + ${partnerName}</span>
+            <span>Совместимость: ${analysis.score}%</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill" style="width:${analysis.score}%"></div>
+          </div>
+        </div>
+
+        <div class="chips">
+          <button type="button" class="chip active" data-target="bothYes">Совпало (${analysis.bothYes.length})</button>
+          <button type="button" class="chip" data-target="yesMaybe">Потенциал (${analysis.yesMaybe.length})</button>
+          <button type="button" class="chip" data-target="discuss">Обсудить (${analysis.discuss.length})</button>
+          <button type="button" class="chip" data-target="limits">Границы</button>
+        </div>
+
+        <div class="result-panel active" data-panel="bothYes">
+          <div class="result-title">Оба выбрали "Да"</div>
+          ${listWithTipsHtml(analysis.bothYes, "Пока нет совпадений в формате Да/Да.")}
+        </div>
+
+        <div class="result-panel" data-panel="yesMaybe">
+          <div class="result-title">Один выбрал "Да", второй "Возможно"</div>
+          ${listWithTipsHtml(analysis.yesMaybe, "Пока нет пунктов с потенциалом Да/Возможно.")}
+        </div>
+
+        <div class="result-panel" data-panel="discuss">
+          <div class="result-title">Расхождения, которые стоит обсудить</div>
+          ${listToHtml(analysis.discuss, "Явных расхождений не найдено.")}
+        </div>
+
+        <div class="result-panel" data-panel="limits">
+          <div class="result-title">Границы и важные заметки</div>
+          <div class="limits-grid">
+            <div class="limit-card">
+              <div class="limit-head">${myName}: мягкие границы</div>
+              <div>${mine.softLimits || "—"}</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-head">${myName}: жесткие границы</div>
+              <div>${mine.hardLimits || "—"}</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-head">${partnerName}: мягкие границы</div>
+              <div>${partner.softLimits || "—"}</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-head">${partnerName}: жесткие границы</div>
+              <div>${partner.hardLimits || "—"}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const chips = [...elements.compareResult.querySelectorAll(".chip")];
+      const panels = [...elements.compareResult.querySelectorAll(".result-panel")];
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const target = chip.dataset.target;
+          chips.forEach((x) => x.classList.remove("active"));
+          panels.forEach((panel) => panel.classList.remove("active"));
+          chip.classList.add("active");
+          const panel = elements.compareResult.querySelector(`[data-panel="${target}"]`);
+          if (panel) panel.classList.add("active");
+        });
+      });
+    }
+
+    elements.generateBtn.addEventListener("click", () => {
+      buildCode();
+      saveLocal();
+    });
+
+    elements.copyBtn.addEventListener("click", async () => {
+      const code = elements.myCode.value || buildCode();
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (_) {
+        elements.myCode.select();
+        document.execCommand("copy");
+      }
+    });
+
+    elements.compareBtn.addEventListener("click", () => {
+      try {
+        const myRaw = elements.myCode.value.trim() || buildCode();
+        const partnerRaw = elements.partnerCode.value.trim();
+        if (!partnerRaw) {
+          elements.compareResult.innerHTML = `<div class="result-empty">Вставьте код партнера для сравнения.</div>`;
+          return;
+        }
+        const mine = decodeData(myRaw);
+        const partner = decodeData(partnerRaw);
+        renderCompareResult(mine, partner);
+      } catch (error) {
+        elements.compareResult.innerHTML = `<div class="result-empty">Не удалось прочитать код. Проверьте, что он вставлен полностью.</div>`;
+      }
+    });
+
+    elements.clearBtn.addEventListener("click", () => {
+      if (!confirm("Очистить все поля и локальное сохранение?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    document.addEventListener("input", () => {
+      saveLocal();
+    });
+
+    buildWishInputs();
+    loadLocal();
+  </script>
+</body>
+</html>
